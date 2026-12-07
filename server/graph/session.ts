@@ -175,7 +175,13 @@ export class SessionService {
     };
   }
 
-  async fork(threadId: string, from: string, patch: Record<string, unknown>, _decisions: HitlDecision[] = []): Promise<{
+  async fork(
+    threadId: string,
+    from: string,
+    patch: Record<string, unknown>,
+    _decisions: HitlDecision[] = [],
+    maxCostUsd?: number,
+  ): Promise<{
     session_id: string;
     parent_session_id: string;
     forked_from: string;
@@ -195,6 +201,10 @@ export class SessionService {
     if (!snap.learner || !parentBefore.learner) throw new Error("checkpoint not found");
     const childThread = `${threadId}-fork-${randomUUID()}`;
     const seeded = { ...applyPatch(snap.learner, patch), session_id: childThread };
+    if (maxCostUsd !== undefined) {
+      if (!Number.isFinite(maxCostUsd) || maxCostUsd <= 0) throw new Error("fork cost ceiling is invalid");
+      seeded.cost_budget_usd = Math.min(seeded.cost_budget_usd, maxCostUsd);
+    }
     await runContext.run({ runId: randomUUID() }, async () => {
       await this.invoke(childThread, { learner: seeded });
       const opened = await this.readSnap(childThread);
