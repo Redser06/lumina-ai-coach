@@ -171,5 +171,8 @@ export class AccessStore {
 }
 
 export function accessStorePath(): string {
-  return process.env.ACCESS_STORE_PATH ?? ".data/access-store.json";
+  if (process.env.ACCESS_STORE_PATH) return process.env.ACCESS_STORE_PATH;
+  const sqlite = process.env.SQLITE_PATH;
+  if (sqlite && sqlite !== ":memory:") return `${sqlite}.access.json`;
+  return ".data/access-store.json";
 }
