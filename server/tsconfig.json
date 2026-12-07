@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
@@ -11,8 +11,8 @@
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["node"],
-    "rootDir": "."
+    "rootDir": ".."
   },
-  "include": ["./**/*.ts"],
+  "include": ["./**/*.ts", "../cursor/identity.ts", "../cursor/identity.dev.ts"],
   "exclude": ["node_modules"]
 }
